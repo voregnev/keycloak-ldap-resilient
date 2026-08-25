@@ -17,6 +17,36 @@ This extension:
 1. Skips federations when the login domain does not match `loginDomains`
 2. Converts connectivity failures into `null` / empty results so the chain continues
 
+Keycloak’s contract stays the same: `null` → next provider; an uncaught exception fails the whole login. The SPI keeps returning `null` on soft-fail and avoids throwing on connectivity errors.
+
+## Architecture
+
+```mermaid
+flowchart TD
+  login["Login string"]
+  local["Local user DB"]
+  loop["Enabled UserLookupProviders by priority"]
+  check{"loginDomains set?"}
+  bare{"has @ ?"}
+  domain{"domain in loginDomains?"}
+  ldap["LDAP bind/search"]
+  soft{"CommunicationException?"}
+  hit["UserModel"]
+  miss["null - next provider"]
+
+  login --> local --> loop --> check
+  check -->|empty| ldap
+  check -->|set| bare
+  bare -->|no at| miss
+  bare -->|yes| domain
+  domain -->|no| miss
+  domain -->|yes| ldap
+  ldap --> soft
+  soft -->|yes| miss
+  soft -->|no hit| hit
+  soft -->|no miss| miss
+```
+
 ## Behaviour
 
 | Login input | `loginDomains` empty | `loginDomains` set |
