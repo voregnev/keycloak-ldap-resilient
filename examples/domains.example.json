@@ -1,0 +1,5 @@
+{
+  "ldap-corp-a": "corp-a.example.com,corp-a.local",
+  "ldap-corp-b": ["corp-b.example.com"],
+  "ldap-common": ""
+}

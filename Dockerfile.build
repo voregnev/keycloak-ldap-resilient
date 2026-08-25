@@ -1,0 +1,12 @@
+# Build SPI JAR without local Maven/JDK:
+#   docker build -f Dockerfile.build -t keycloak-ldap-resilient-build .
+#   docker create --name out keycloak-ldap-resilient-build && docker cp out:/out/. ./target/ && docker rm out
+FROM maven:3.9.9-eclipse-temurin-17 AS build
+WORKDIR /src
+COPY pom.xml .
+COPY src ./src
+RUN mvn -B -DskipTests package
+
+FROM alpine:3.20 AS export
+COPY --from=build /src/target/keycloak-ldap-resilient-*.jar /out/
+CMD ["true"]
